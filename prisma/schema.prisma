@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int               @id @default(autoincrement())
+  username    String            @unique
+  password    String            @map("passwordHash")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  memberships BoardMembership[]
+  boardsOwned Board[]           @relation("BoardOwner")
+}
+
+model Board {
+  id          Int               @id @default(autoincrement())
+  name        String            @unique
+  ownerId     Int
+  owner       User              @relation("BoardOwner", fields: [ownerId], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  memberships BoardMembership[]
+}
+
+model BoardMembership {
+  userId  Int
+  boardId Int
+  user    User  @relation(fields: [userId], references: [id])
+  board   Board @relation(fields: [boardId], references: [id])
+
+  @@id([userId, boardId])
+}

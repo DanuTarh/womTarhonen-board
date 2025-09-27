@@ -1,0 +1,58 @@
+@host = http://localhost:4002
+@username = DanielTarhonen1
+@password = StrongPass123
+
+### 1. Health
+GET {{host}}/health
+
+### 2. Skapa användare
+# @name createUser
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### 3. Login
+# @name login
+POST {{host}}/users/login
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+
+### 5. Skapa board
+# @name createBoard
+POST {{host}}/boards
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Daniels BOARD2231"
+}
+
+### 6. Lista boards igen (nu >= 1)
+GET {{host}}/boards
+Authorization: Bearer {{login.response.body.token}}
+
+
+### 5. Skapa board
+# @name createBoard
+POST {{host}}/boards
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "name": "Daniels BOARD29871111"
+}
+
+### 7. Delete the board you just created
+DELETE {{host}}/boards/18
+Authorization: Bearer {{login.response.body.token}}
+
+
