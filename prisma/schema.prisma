@@ -8,13 +8,14 @@ datasource db {
 }
 
 model User {
-  id          Int               @id @default(autoincrement())
-  username    String            @unique
-  password    String            @map("passwordHash")
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  memberships BoardMembership[]
-  boardsOwned Board[]           @relation("BoardOwner")
+  id           Int               @id @default(autoincrement())
+  username     String            @unique
+  password     String            @map("passwordHash")
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  memberships  BoardMembership[]
+  boardsOwned  Board[]           @relation("BoardOwner")
+  refreshTokens RefreshToken[]   // Add this line
 }
 
 model Board {
@@ -34,4 +35,15 @@ model BoardMembership {
   board   Board @relation(fields: [boardId], references: [id])
 
   @@id([userId, boardId])
+}
+
+// Add this new model
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  issuedAt  DateTime @default(now())
+  expiresAt DateTime
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
