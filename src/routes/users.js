@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';  // ADD THIS LINE
 import { prisma } from '../prisma.js';
 import { errorResponse } from '../utils/errors.js';
 
@@ -8,8 +9,8 @@ export const usersRouter = express.Router();
 
 const ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || '10', 10);
 const JWT_SECRET = process.env.JWT_SECRET || 'devsecret';
-const JWT_EXPIRES = process.env.JWT_EXPIRES || '15m'; // Short access token
-const REFRESH_EXPIRES = process.env.REFRESH_EXPIRES || '30d'; // Long refresh token
+const JWT_EXPIRES = process.env.JWT_EXPIRES || '15m';
+const REFRESH_EXPIRES = process.env.REFRESH_EXPIRES || '30d';
 
 // POST /users  (registrering) - keep as is
 usersRouter.post('/', async (req, res) => {
@@ -83,11 +84,12 @@ usersRouter.post('/login', async (req, res) => {
       { expiresIn: JWT_EXPIRES }
     );
 
-    // Create refresh token (long-lived)
+    // Create refresh token (long-lived) - ADD NONCE FOR UNIQUENESS
     const refreshToken = jwt.sign(
       {
         sub: user.id,
-        type: 'refresh'
+        type: 'refresh',
+        nonce: crypto.randomBytes(16).toString('hex')  // ADD THIS LINE
       },
       JWT_SECRET,
       { expiresIn: REFRESH_EXPIRES }
