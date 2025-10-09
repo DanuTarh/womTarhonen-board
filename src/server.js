@@ -21,9 +21,6 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/users', usersRouter);
-app.use('/login', usersRouter); // If you want /login as synonym of /users/login remove this line if you prefer only /users/login
-// Preferred: keep login only at POST /users/login (remove above line if not needed)
-
 app.use('/boards', boardsRouter);
 
 // 404 fallback
